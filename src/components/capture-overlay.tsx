@@ -12,12 +12,15 @@ export interface CaptureOverlayProps {
   readonly active: boolean
   readonly onCancel: () => void
   readonly onCaptured: (file: File) => void
+  /** Region capture failed. The host decides how to surface it. */
+  readonly onError?: (error: unknown) => void
 }
 
 export const CaptureOverlay = ({
   active,
   onCancel,
   onCaptured,
+  onError,
 }: CaptureOverlayProps) => {
   const { messages } = useFeedbackMessages()
   const [dragging, setDragging] = useState(false)
@@ -91,7 +94,7 @@ export const CaptureOverlay = ({
       onCaptured(file)
       reset()
     } catch (err) {
-      alert(err instanceof Error ? err.message : messages.captureFailed)
+      onError?.(err)
       reset()
     }
   }
@@ -112,7 +115,9 @@ export const CaptureOverlay = ({
         inset: 0,
         zIndex: 2147483646,
         cursor: 'crosshair',
-        background: 'rgba(0,0,0,0.35)',
+        // No veil: the page must stay readable as-is while framing.
+        // A transparent background still receives pointer events.
+        background: 'transparent',
       }}
     >
       <div
@@ -143,7 +148,6 @@ export const CaptureOverlay = ({
             border: '2px solid #8b5cf6',
             background: 'rgba(139, 92, 246, 0.12)',
             pointerEvents: 'none',
-            boxShadow: '0 0 0 9999px rgba(0,0,0,0.35)',
           }}
         />
       ) : null}

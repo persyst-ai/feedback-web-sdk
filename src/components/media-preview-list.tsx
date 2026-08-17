@@ -11,7 +11,7 @@ export interface MediaPreviewItem {
   readonly file: File
   readonly previewUrl: string
   readonly kind: 'image' | 'video'
-  /** Image d’origine (sans annotations aplanies) pour rééditer. */
+  /** Original image (without flattened annotations) so it can be re-edited. */
   readonly sourcePreviewUrl?: string
   readonly sourceFile?: File
   readonly annotations?: readonly AnnotationObject[]

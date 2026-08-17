@@ -36,11 +36,11 @@ export interface FeedbackPanelProps {
   readonly accentColor?: string
   readonly videoRecordingActive?: boolean
   /**
-   * `'anchored'` (défaut) : popover collée au FAB.
-   * `'centered'` : modale centrée + overlay, pour un déclencheur custom.
+   * `'anchored'` (default): popover stuck to the FAB.
+   * `'centered'`: centered modal + backdrop, for a custom trigger.
    */
   readonly placement?: FeedbackPanelPlacement
-  /** Fermeture depuis l’overlay / la croix (mode `'centered'`). */
+  /** Close from the backdrop or the cross (`'centered'` mode). */
   readonly onClose?: () => void
 }
 

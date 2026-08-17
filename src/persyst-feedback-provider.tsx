@@ -39,7 +39,7 @@ const DEFAULT_MAX_VIDEO_MS = 30_000
 const EMPTY_ANNOTATIONS: readonly AnnotationObject[] = []
 
 export interface PersystFeedbackProviderProps {
-  /** Absent ou vide → pas de widget, seuls les `children` sont rendus. */
+  /** Missing or empty → no widget, only `children` are rendered. */
   readonly apiKey?: string
   readonly children: React.ReactNode
   readonly accentColor?: string
@@ -47,18 +47,18 @@ export interface PersystFeedbackProviderProps {
   readonly appVersion?: string
   readonly buildNumber?: string
   readonly context?: FeedbackContextInput
-  /** Langue de l’UI du widget (`fr` par défaut). */
+  /** Widget UI language (`fr` by default). */
   readonly locale?: FeedbackLocale
   /**
-   * `'floating'` (défaut) : bouton flottant déplaçable, panneau ancré dessus.
-   * `'none'` : aucun bouton rendu, panneau centré — l’app pilote l’ouverture
-   * via {@link usePersystFeedback}.
+   * `'floating'` (default): draggable floating button, panel anchored to it.
+   * `'none'`: no button rendered, centered panel — the app drives opening
+   * through {@link usePersystFeedback}.
    */
   readonly trigger?: FeedbackTrigger
   /**
-   * Base URL de l’API Persyst. Défaut : `https://api.persyst.ai`.
-   * À surcharger en local (ex. `http://localhost:3101`) — la prod rejette le
-   * preflight CORS d’une origine `localhost`.
+   * Persyst API base URL. Defaults to `https://api.persyst.ai`.
+   * Override it locally (e.g. `http://localhost:3101`) — production rejects
+   * the CORS preflight coming from a `localhost` origin.
    */
   readonly apiBaseUrl?: string
 }
@@ -387,7 +387,9 @@ const PersystFeedbackProviderActive = ({
         onStop={screenRecorder.stop}
       />
       <FeedbackPanel
-        open={open && screenRecorder.phase !== 'recording'}
+        // Hidden while selecting a region: centered, the panel covers exactly
+        // what the user is trying to frame.
+        open={open && screenRecorder.phase !== 'recording' && !captureActive}
         description={description}
         onDescriptionChange={setDescription}
         displayFields={displayFields}
@@ -415,6 +417,17 @@ const PersystFeedbackProviderActive = ({
         onCaptured={(file) => {
           addMediaFile(file, 'image')
           setCaptureActive(false)
+        }}
+        onError={(e) => {
+          setCaptureActive(false)
+          // The user dismissing the permission prompt is not an error worth
+          // reporting — same treatment as the viewport capture path.
+          if (e instanceof DOMException && e.name === 'NotAllowedError') {
+            return
+          }
+          setSubmitError(
+            e instanceof Error ? e.message : messages.captureFailed,
+          )
         }}
       />
       {annotateItem ? (

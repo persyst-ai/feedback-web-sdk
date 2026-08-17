@@ -5,7 +5,7 @@ export interface FeedbackWidgetPosition {
   readonly top: number
 }
 
-/** @deprecated Utiliser {@link FeedbackWidgetPosition} */
+/** @deprecated Use {@link FeedbackWidgetPosition} */
 export type FeedbackWidgetAnchor = FeedbackWidgetPosition
 
 export const DEFAULT_WIDGET_ANCHOR: FeedbackWidgetPosition = {
@@ -144,7 +144,7 @@ export const saveWidgetAnchor = (position: FeedbackWidgetPosition): void => {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(position))
   } catch {
-    /* quota / mode privé */
+    /* quota / private mode */
   }
 }
 
@@ -157,7 +157,7 @@ export const getTriggerPositionStyle = (
   top: position.top,
 })
 
-/** Panneau centré (déclencheur custom, sans FAB à ancrer). */
+/** Centered panel (custom trigger, with no FAB to anchor to). */
 export const getCenteredPanelPositionStyle = (): CSSProperties => ({
   position: 'fixed',
   zIndex: 2147483001,
@@ -167,7 +167,7 @@ export const getCenteredPanelPositionStyle = (): CSSProperties => ({
   maxHeight: 'min(80vh, 720px)',
 })
 
-/** Fond assombri du panneau centré. */
+/** Dimmed backdrop behind the centered panel. */
 export const getPanelOverlayStyle = (): CSSProperties => ({
   position: 'fixed',
   zIndex: 2147483000,

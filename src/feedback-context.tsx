@@ -16,9 +16,9 @@ export const usePersystFeedback = (): FeedbackContextValue => {
 }
 
 /**
- * Variante non bloquante : renvoie `null` hors provider (ou quand `apiKey` est
- * absent et que le widget n’est donc pas monté). À utiliser pour un déclencheur
- * custom que l’app rend inconditionnellement.
+ * Non-throwing variant: returns `null` outside the provider (or when `apiKey`
+ * is missing, so the widget is not mounted). Use it for a custom trigger the
+ * host app renders unconditionally.
  */
 export const usePersystFeedbackOptional = (): FeedbackContextValue | null =>
   useContext(FeedbackContext)

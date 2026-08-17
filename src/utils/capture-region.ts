@@ -72,7 +72,7 @@ const captureDisplayFrame = async (): Promise<HTMLCanvasElement> => {
   return canvas
 }
 
-/** Masque l’UI feedback le temps de la capture (overlay inclus). */
+/** Hides the feedback UI for the duration of the capture (overlay included). */
 export const withFeedbackUiHidden = async <T>(fn: () => Promise<T>): Promise<T> => {
   const hidden: { el: HTMLElement; visibility: string }[] = []
   document.querySelectorAll(`[${FEEDBACK_UI_ATTR}]`).forEach((node) => {
@@ -91,8 +91,8 @@ export const withFeedbackUiHidden = async <T>(fn: () => Promise<T>): Promise<T> 
 }
 
 /**
- * Capture pixel-perfect via partage d’écran (ce que tu vois à l’écran),
- * puis recadre la zone sélectionnée (coordonnées viewport).
+ * Pixel-perfect capture through screen sharing (what is actually on screen),
+ * then crops the selected region (viewport coordinates).
  */
 const frameToPngFile = async (canvas: HTMLCanvasElement, prefix: string): Promise<File> => {
   const blob = await new Promise<Blob>((resolve, reject) => {
@@ -118,7 +118,7 @@ const viewportRegion = (): RegionRect => ({
   height: window.innerHeight,
 })
 
-/** Capture complète de la fenêtre visible (viewport), sans l’UI feedback. */
+/** Full capture of the visible window (viewport), without the feedback UI. */
 export const captureViewportAsFile = async (): Promise<File> =>
   withFeedbackUiHidden(async () => {
     await waitFrames(2)

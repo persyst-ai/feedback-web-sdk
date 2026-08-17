@@ -7,20 +7,20 @@ import type { FieldValueInput, MobileFeedbackConfig } from './feedback-config'
 
 interface SubmitWebFeedbackParams {
   readonly apiKey: string
-  /** Base URL de l’API (défaut : prod Persyst). */
+  /** API base URL (defaults to Persyst production). */
   readonly apiBaseUrl?: string
   readonly description: string
   readonly fieldValues?: Record<string, FieldValueInput>
   readonly title?: string
   readonly appVersion?: string
   readonly buildNumber?: string
-  /** Métadonnées injectées dans la description côté serveur (user id, email, etc.). */
+  /** Metadata injected into the description server-side (user id, email, …). */
   readonly context?: Record<string, string>
-  /** Message d’erreur si aucun média (i18n). */
+  /** Error message when no media is attached (i18n). */
   readonly mediaRequiredMessage?: string
-  /** Images (captures, uploads). Envoyées dans `attachments`. */
+  /** Images (captures, uploads). Sent in `attachments`. */
   readonly images?: readonly File[]
-  /** Première image aussi dans `screenshot` (mobile legacy). Désactivé par défaut côté web. */
+  /** Also send the first image as `screenshot` (legacy mobile). Off by default on web. */
   readonly mirrorFirstImageAsScreenshot?: boolean
   readonly video?: File | null
 }

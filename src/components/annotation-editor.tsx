@@ -686,7 +686,7 @@ export const AnnotationEditor = ({
       try {
         e.currentTarget.releasePointerCapture(e.pointerId)
       } catch {
-        /* déjà relâché */
+        /* already released */
       }
     }
 
@@ -742,7 +742,7 @@ export const AnnotationEditor = ({
     try {
       e.currentTarget.releasePointerCapture(e.pointerId)
     } catch {
-      /* déjà relâché */
+      /* already released */
     }
   }
 
