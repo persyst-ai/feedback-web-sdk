@@ -7,13 +7,6 @@ export const feedbackFileFromBlob = (
   return new File([blob], filename, { type })
 }
 
-export const readFileAsImageFile = async (file: File): Promise<File> => {
-  if (!file.type.startsWith('image/')) {
-    throw new Error('Le fichier doit être une image.')
-  }
-  return file
-}
-
 export const collectClipboardImages = (
   clipboard: DataTransfer,
 ): readonly File[] => {
