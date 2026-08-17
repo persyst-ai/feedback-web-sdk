@@ -1,10 +1,14 @@
-import { Camera, Loader2, Scan, SendHorizontal, Video } from 'lucide-react'
+import { Camera, Loader2, Scan, SendHorizontal, Video, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 
 import { useFeedbackWidgetAnchor } from '../feedback-widget-anchor-context'
 import { useFeedbackMessages } from '../feedback-messages-context'
 import type { FieldValuesState, MobileFeedbackDisplayField } from '../feedback-config'
-import { getPanelPositionStyle } from '../utils/widget-anchor'
+import {
+  getCenteredPanelPositionStyle,
+  getPanelOverlayStyle,
+  getPanelPositionStyle,
+} from '../utils/widget-anchor'
 import { FEEDBACK_UI_ATTR } from '../utils/capture-region'
 import { feedbackTheme } from '../styles/feedback-theme'
 import type { MediaPreviewItem } from './media-preview-list'
@@ -31,7 +35,16 @@ export interface FeedbackPanelProps {
   readonly onSubmit: () => void
   readonly accentColor?: string
   readonly videoRecordingActive?: boolean
+  /**
+   * `'anchored'` (défaut) : popover collée au FAB.
+   * `'centered'` : modale centrée + overlay, pour un déclencheur custom.
+   */
+  readonly placement?: FeedbackPanelPlacement
+  /** Fermeture depuis l’overlay / la croix (mode `'centered'`). */
+  readonly onClose?: () => void
 }
+
+export type FeedbackPanelPlacement = 'anchored' | 'centered'
 
 export const FeedbackPanel = ({
   open,
@@ -53,6 +66,8 @@ export const FeedbackPanel = ({
   onSubmit,
   accentColor = feedbackTheme.accent,
   videoRecordingActive = false,
+  placement = 'anchored',
+  onClose,
 }: FeedbackPanelProps) => {
   const { messages } = useFeedbackMessages()
   const { anchor } = useFeedbackWidgetAnchor()
@@ -61,11 +76,15 @@ export const FeedbackPanel = ({
     return null
   }
 
-  return createPortal(
+  const centered = placement === 'centered'
+
+  const panel = (
     <div
       {...{ [FEEDBACK_UI_ATTR]: '' }}
       style={{
-        ...getPanelPositionStyle(anchor),
+        ...(centered
+          ? getCenteredPanelPositionStyle()
+          : getPanelPositionStyle(anchor)),
         width: 420,
         maxWidth: 'calc(100vw - 40px)',
         display: 'flex',
@@ -78,7 +97,24 @@ export const FeedbackPanel = ({
         color: feedbackTheme.text,
         overflow: 'hidden',
       }}
+      role={centered ? 'dialog' : undefined}
+      aria-modal={centered ? true : undefined}
+      aria-label={centered ? messages.sendFeedback : undefined}
     >
+      {centered ? (
+        <div style={headerStyle}>
+          <span style={headerTitleStyle}>{messages.sendFeedback}</span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={messages.close}
+            style={headerCloseStyle}
+          >
+            <X size={16} strokeWidth={2} />
+          </button>
+        </div>
+      ) : null}
+
       <div style={scrollAreaStyle} onPaste={onPaste}>
         <label style={labelStyle}>
           {messages.descriptionLabel}
@@ -167,9 +203,54 @@ export const FeedbackPanel = ({
         </div>
         <style>{`@keyframes tfb-spin { to { transform: rotate(360deg); } }`}</style>
       </div>
-    </div>,
+    </div>
+  )
+
+  if (!centered) {
+    return createPortal(panel, document.body)
+  }
+
+  return createPortal(
+    <>
+      <div
+        {...{ [FEEDBACK_UI_ATTR]: '' }}
+        style={getPanelOverlayStyle()}
+        onClick={onClose}
+        aria-hidden
+      />
+      {panel}
+    </>,
     document.body,
   )
+}
+
+const headerStyle: React.CSSProperties = {
+  flexShrink: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+  padding: '10px 10px 10px 14px',
+  borderBottom: `1px solid ${feedbackTheme.panelBorder}`,
+}
+
+const headerTitleStyle: React.CSSProperties = {
+  fontSize: 13,
+  fontWeight: 600,
+  color: feedbackTheme.text,
+}
+
+const headerCloseStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 28,
+  height: 28,
+  borderRadius: 8,
+  border: 'none',
+  background: 'transparent',
+  color: feedbackTheme.textMuted,
+  cursor: 'pointer',
 }
 
 const labelStyle: React.CSSProperties = {

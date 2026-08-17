@@ -1,4 +1,4 @@
-export const FEEDBACK_UI_ATTR = 'data-tiltedos-feedback-ui'
+export const FEEDBACK_UI_ATTR = 'data-persyst-feedback-ui'
 
 export interface RegionRect {
   readonly left: number

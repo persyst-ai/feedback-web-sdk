@@ -1,12 +1,14 @@
 import {
   MOBILE_FEEDBACK_CONFIG_PATH,
   MOBILE_FEEDBACK_PATH,
-  TILTEDOS_API_BASE_URL,
+  resolveApiBaseUrl,
 } from './config'
 import type { FieldValueInput, MobileFeedbackConfig } from './feedback-config'
 
 interface SubmitWebFeedbackParams {
   readonly apiKey: string
+  /** Base URL de l’API (défaut : prod Persyst). */
+  readonly apiBaseUrl?: string
   readonly description: string
   readonly fieldValues?: Record<string, FieldValueInput>
   readonly title?: string
@@ -49,8 +51,9 @@ async function parseErrorBody(res: Response, text: string): Promise<string> {
 
 export async function fetchMobileFeedbackConfig(
   apiKey: string,
+  apiBaseUrl?: string,
 ): Promise<MobileFeedbackConfig> {
-  const base = TILTEDOS_API_BASE_URL.replace(/\/$/, '')
+  const base = resolveApiBaseUrl(apiBaseUrl)
   const url = `${base}${MOBILE_FEEDBACK_CONFIG_PATH}`
   const res = await fetch(url, {
     method: 'GET',
@@ -71,7 +74,7 @@ export async function fetchMobileFeedbackConfig(
 export async function submitWebFeedback(
   params: SubmitWebFeedbackParams,
 ): Promise<SubmitWebFeedbackResult> {
-  const base = TILTEDOS_API_BASE_URL.replace(/\/$/, '')
+  const base = resolveApiBaseUrl(params.apiBaseUrl)
   const url = `${base}${MOBILE_FEEDBACK_PATH}`
   const images = params.images ?? []
   const video = params.video ?? null

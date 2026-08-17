@@ -1,6 +1,12 @@
-export { TiltedOSFeedbackProvider } from './TiltedOSFeedbackProvider'
+export { PersystFeedbackProvider } from './persyst-feedback-provider'
 export type {
   FeedbackContextInput,
   FeedbackLocale,
-  TiltedOSFeedbackProviderProps,
-} from './TiltedOSFeedbackProvider'
+  FeedbackTrigger,
+  PersystFeedbackProviderProps,
+} from './persyst-feedback-provider'
+export {
+  usePersystFeedback,
+  usePersystFeedbackOptional,
+} from './feedback-context'
+export type { FeedbackContextValue } from './feedback-context'

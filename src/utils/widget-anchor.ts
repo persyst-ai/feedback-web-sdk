@@ -13,7 +13,7 @@ export const DEFAULT_WIDGET_ANCHOR: FeedbackWidgetPosition = {
   top: 0,
 }
 
-const STORAGE_KEY = 'tilted-feedback-widget-anchor'
+const STORAGE_KEY = 'persyst-feedback-widget-anchor'
 
 export const OFFSET_PX = 20
 export const TRIGGER_SIZE_PX = 56
@@ -155,6 +155,24 @@ export const getTriggerPositionStyle = (
   zIndex: 2147483000,
   left: position.left,
   top: position.top,
+})
+
+/** Panneau centré (déclencheur custom, sans FAB à ancrer). */
+export const getCenteredPanelPositionStyle = (): CSSProperties => ({
+  position: 'fixed',
+  zIndex: 2147483001,
+  left: '50%',
+  top: '50%',
+  transform: 'translate(-50%, -50%)',
+  maxHeight: 'min(80vh, 720px)',
+})
+
+/** Fond assombri du panneau centré. */
+export const getPanelOverlayStyle = (): CSSProperties => ({
+  position: 'fixed',
+  zIndex: 2147483000,
+  inset: 0,
+  background: 'rgba(0, 0, 0, 0.55)',
 })
 
 export const getPanelPositionStyle = (

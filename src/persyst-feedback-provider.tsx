@@ -38,7 +38,7 @@ import { collectClipboardImages } from './utils/feedback-files'
 const DEFAULT_MAX_VIDEO_MS = 30_000
 const EMPTY_ANNOTATIONS: readonly AnnotationObject[] = []
 
-export interface TiltedOSFeedbackProviderProps {
+export interface PersystFeedbackProviderProps {
   /** Absent ou vide → pas de widget, seuls les `children` sont rendus. */
   readonly apiKey?: string
   readonly children: React.ReactNode
@@ -49,10 +49,24 @@ export interface TiltedOSFeedbackProviderProps {
   readonly context?: FeedbackContextInput
   /** Langue de l’UI du widget (`fr` par défaut). */
   readonly locale?: FeedbackLocale
+  /**
+   * `'floating'` (défaut) : bouton flottant déplaçable, panneau ancré dessus.
+   * `'none'` : aucun bouton rendu, panneau centré — l’app pilote l’ouverture
+   * via {@link usePersystFeedback}.
+   */
+  readonly trigger?: FeedbackTrigger
+  /**
+   * Base URL de l’API Persyst. Défaut : `https://api.persyst.ai`.
+   * À surcharger en local (ex. `http://localhost:3101`) — la prod rejette le
+   * preflight CORS d’une origine `localhost`.
+   */
+  readonly apiBaseUrl?: string
 }
 
-interface TiltedOSFeedbackProviderActiveProps
-  extends Omit<TiltedOSFeedbackProviderProps, 'apiKey'> {
+export type FeedbackTrigger = 'floating' | 'none'
+
+interface PersystFeedbackProviderActiveProps
+  extends Omit<PersystFeedbackProviderProps, 'apiKey'> {
   readonly apiKey: string
 }
 
@@ -67,24 +81,24 @@ const resolveApiKey = (apiKey: string | undefined): string => {
 const newMediaId = (): string =>
   `media-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
 
-export const TiltedOSFeedbackProvider = ({
+export const PersystFeedbackProvider = ({
   apiKey,
   children,
   ...rest
-}: TiltedOSFeedbackProviderProps) => {
+}: PersystFeedbackProviderProps) => {
   const resolvedKey = resolveApiKey(apiKey)
   if (!resolvedKey) {
     return children
   }
 
   return (
-    <TiltedOSFeedbackProviderActive apiKey={resolvedKey} {...rest}>
+    <PersystFeedbackProviderActive apiKey={resolvedKey} {...rest}>
       {children}
-    </TiltedOSFeedbackProviderActive>
+    </PersystFeedbackProviderActive>
   )
 }
 
-const TiltedOSFeedbackProviderActive = ({
+const PersystFeedbackProviderActive = ({
   apiKey,
   children,
   accentColor,
@@ -93,7 +107,9 @@ const TiltedOSFeedbackProviderActive = ({
   buildNumber,
   context,
   locale,
-}: TiltedOSFeedbackProviderActiveProps) => {
+  trigger = 'floating',
+  apiBaseUrl,
+}: PersystFeedbackProviderActiveProps) => {
   const messages = useMemo(() => getFeedbackMessages(locale), [locale])
   const messagesCtx = useMemo(
     () => ({ locale: locale === 'en' ? 'en' as const : 'fr' as const, messages }),
@@ -119,7 +135,7 @@ const TiltedOSFeedbackProviderActive = ({
 
   useEffect(() => {
     let cancelled = false
-    void fetchMobileFeedbackConfig(apiKey)
+    void fetchMobileFeedbackConfig(apiKey, apiBaseUrl)
       .then((config) => {
         if (cancelled) {
           return
@@ -142,7 +158,7 @@ const TiltedOSFeedbackProviderActive = ({
     return () => {
       cancelled = true
     }
-  }, [apiKey])
+  }, [apiKey, apiBaseUrl])
 
   const revokeUrl = useCallback((url: string) => {
     URL.revokeObjectURL(url)
@@ -313,6 +329,7 @@ const TiltedOSFeedbackProviderActive = ({
     try {
       await submitWebFeedback({
         apiKey,
+        apiBaseUrl,
         description: desc,
         fieldValues: buildSubmitFieldValues(
           fieldValues,
@@ -334,6 +351,7 @@ const TiltedOSFeedbackProviderActive = ({
     }
   }, [
     apiKey,
+    apiBaseUrl,
     appVersion,
     buildNumber,
     description,
@@ -355,11 +373,13 @@ const TiltedOSFeedbackProviderActive = ({
     <FeedbackContext.Provider value={ctx}>
       <FeedbackWidgetAnchorProvider>
       {children}
-      <FloatingTrigger
-        open={open}
-        onClick={() => setOpen((v) => !v)}
-        accentColor={accentColor}
-      />
+      {trigger === 'floating' ? (
+        <FloatingTrigger
+          open={open}
+          onClick={() => setOpen((v) => !v)}
+          accentColor={accentColor}
+        />
+      ) : null}
       <VideoRecordingStatus
         phase={screenRecorder.phase}
         elapsedSec={screenRecorder.elapsedSec}
@@ -386,6 +406,8 @@ const TiltedOSFeedbackProviderActive = ({
         onSubmit={() => void onSubmit()}
         accentColor={accentColor}
         videoRecordingActive={isRecording}
+        placement={trigger === 'floating' ? 'anchored' : 'centered'}
+        onClose={() => setOpen(false)}
       />
       <CaptureOverlay
         active={captureActive}
